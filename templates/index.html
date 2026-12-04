@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Users — MovieApp{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Users</h1>
+
+{% if users %}
+    <div class="users-grid">
+        {% for user in users %}
+            <div class="card user-card">
+                <h2 class="user-name">{{ user.name }}</h2>
+
+                <div class="user-actions">
+                    <a href="{{ url_for('get_movies', user_id=user.id) }}" class="btn btn-primary">
+                        View Movies
+                    </a>
+                </div>
+
+                <form action="{{ url_for('update_user', user_id=user.id) }}" method="POST" class="inline-form compact-form">
+                    <input
+                        type="text"
+                        name="new_name"
+                        value="{{ user.name }}"
+                        aria-label="Update name for {{ user.name }}"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </form>
+
+                {% if user.favorite_movies %}
+                    <div class="user-favs">
+                        <span class="fav-label">Favorite Movies ({{ user.favorite_movies|length }}):</span>
+                        <ul class="fav-list">
+                            {% for movie in user.favorite_movies %}
+                                <li>{{ movie.name }}{% if movie.year %} ({{ movie.year }}){% endif %}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" class="delete-user-form">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete User</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p class="empty-text">No users yet. Add your first user below!</p>
+    </div>
+{% endif %}
+
+<section class="card add-section">
+    <h2>Add New User</h2>
+    <form action="{{ url_for('create_user') }}" method="POST" class="inline-form">
+        <input
+            type="text"
+            name="name"
+            placeholder="User name"
+            required
+        >
+        <button type="submit" class="btn btn-primary">Add User</button>
+    </form>
+</section>
+{% endblock %}

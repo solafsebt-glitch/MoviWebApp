@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Movies for {{ user.name }} — MovieApp{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('index') }}" class="back-link">← Back to Users</a>
+<h1 class="page-title">Movies for {{ user.name }}</h1>
+
+{% if movies %}
+    <div class="movies-grid">
+        {% for movie in movies %}
+            <article class="card movie-card">
+                <div class="poster-wrapper">
+                    {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" alt="{{ movie.name }} poster" class="poster-img">
+                    {% else %}
+                        <div class="no-poster">No Poster Available</div>
+                    {% endif %}
+                </div>
+
+                <form
+                    action="{{ url_for('update_movie', user_id=user.id, movie_id=movie.id) }}"
+                    method="POST"
+                    class="movie-update-form"
+                >
+                    <input
+                        type="text"
+                        name="new_title"
+                        value="{{ movie.name }}"
+                        aria-label="Movie title"
+                        required
+                    >
+                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </form>
+
+                <p class="movie-detail"><strong>Year:</strong> {{ movie.year or "N/A" }}</p>
+                <p class="movie-detail"><strong>Director:</strong> {{ movie.director or "N/A" }}</p>
+
+                <form
+                    action="{{ url_for('delete_movie', user_id=user.id, movie_id=movie.id) }}"
+                    method="POST"
+                    class="movie-delete-form"
+                >
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <p class="empty-text">No movies added for {{ user.name }} yet.</p>
+    </div>
+{% endif %}
+
+<section class="card add-section">
+    <h2>Add New Movie</h2>
+    <form action="{{ url_for('add_movie', user_id=user.id) }}" method="POST" class="add-movie-form">
+        <div class="add-movie-inputs">
+            <input
+                type="text"
+                name="title"
+                placeholder="Movie title"
+                required
+            >
+            <input
+                type="text"
+                name="year"
+                placeholder="Year (optional)"
+            >
+        </div>
+        <button type="submit" class="btn btn-primary">Add Movie</button>
+    </form>
+</section>
+{% endblock %}
